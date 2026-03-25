@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Prompt Library</title>
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      --card-bg: #ffffff;
+      --card-border: #e2e8f0;
+      --text-primary: #1a202c;
+      --text-secondary: #718096;
+      --text-muted: #a0aec0;
+      --input-bg: #ffffff;
+      --input-border: #cbd5e0;
+      --header-bg: rgba(255, 255, 255, 0.15);
+      --modal-bg: #ffffff;
+      --overlay-bg: rgba(0, 0, 0, 0.5);
+      --btn-primary: #667eea;
+      --btn-primary-hover: #5a67d8;
+      --btn-danger: #fc8181;
+      --btn-danger-hover: #f56565;
+      --tag-仕事: #bee3f8;
+      --tag-仕事-text: #2b6cb0;
+      --tag-学習: #c6f6d5;
+      --tag-学習-text: #276749;
+      --tag-クリエイティブ: #fed7e2;
+      --tag-クリエイティブ-text: #97266d;
+      --tag-その他: #e9d8fd;
+      --tag-その他-text: #553c9a;
+      --shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+      --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05);
+      --transition: 0.2s ease;
+    }
+    [data-theme="dark"] {
+      --card-bg: #2d3748;
+      --card-border: #4a5568;
+      --text-primary: #f7fafc;
+      --text-secondary: #cbd5e0;
+      --text-muted: #718096;
+      --input-bg: #4a5568;
+      --input-border: #718096;
+      --header-bg: rgba(0, 0, 0, 0.25);
+      --modal-bg: #2d3748;
+      --btn-primary: #7f9cf5;
+      --btn-primary-hover: #667eea;
+      --shadow: 0 4px 6px -1px rgba(0,0,0,0.3), 0 2px 4px -1px rgba(0,0,0,0.2);
+      --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.3), 0 4px 6px -2px rgba(0,0,0,0.2);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', 'Noto Sans JP', sans-serif;
+      min-height: 100vh;
+      background: var(--bg-gradient);
+      color: var(--text-primary);
+      transition: color var(--transition);
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: var(--header-bg);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255,255,255,0.2);
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-left h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: -0.3px;
+    }
+    .header-left p {
+      font-size: 0.78rem;
+      color: rgba(255,255,255,0.8);
+      margin-top: 1px;
+    }
+    .header-right { display: flex; gap: 10px; align-items: center; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+      outline: none;
+    }
+    .btn-white {
+      background: rgba(255,255,255,0.2);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.35);
+    }
+    .btn-white:hover { background: rgba(255,255,255,0.35); }
+    .btn-primary {
+      background: var(--btn-primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--btn-primary-hover); transform: translateY(-1px); }
+    .btn-sm { padding: 5px 10px; font-size: 0.78rem; border-radius: 6px; }
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-secondary);
+      border: 1px solid var(--card-border);
+    }
+    .btn-ghost:hover { background: var(--card-border); }
+    .btn-danger { background: var(--btn-danger); color: #fff; }
+    .btn-danger:hover { background: var(--btn-danger-hover); }
+
+    /* ── MAIN ── */
+    main { max-width: 1100px; margin: 0 auto; padding: 28px 20px 60px; }
+
+    /* ── STATS + SEARCH BAR ── */
+    .top-bar {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .search-box {
+      flex: 1;
+      min-width: 200px;
+      position: relative;
+    }
+    .search-box input {
+      width: 100%;
+      padding: 10px 14px 10px 38px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.3);
+      background: rgba(255,255,255,0.18);
+      color: #fff;
+      font-size: 0.9rem;
+      outline: none;
+      transition: all var(--transition);
+      backdrop-filter: blur(6px);
+    }
+    .search-box input::placeholder { color: rgba(255,255,255,0.65); }
+    .search-box input:focus { background: rgba(255,255,255,0.28); border-color: rgba(255,255,255,0.55); }
+    .search-icon {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: rgba(255,255,255,0.7);
+      font-size: 1rem;
+      pointer-events: none;
+    }
+    .stats {
+      background: rgba(255,255,255,0.18);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 10px;
+      padding: 8px 16px;
+      color: #fff;
+      font-size: 0.82rem;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    /* ── CATEGORY TABS ── */
+    .categories {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+    .cat-btn {
+      padding: 7px 18px;
+      border-radius: 20px;
+      border: 1.5px solid rgba(255,255,255,0.35);
+      background: rgba(255,255,255,0.15);
+      color: rgba(255,255,255,0.9);
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+      backdrop-filter: blur(4px);
+    }
+    .cat-btn:hover { background: rgba(255,255,255,0.3); }
+    .cat-btn.active {
+      background: #ffffff;
+      color: #667eea;
+      border-color: #ffffff;
+    }
+
+    /* ── EMPTY STATE ── */
+    .empty-state {
+      text-align: center;
+      padding: 70px 20px;
+      color: rgba(255,255,255,0.8);
+    }
+    .empty-state .empty-icon { font-size: 3.5rem; margin-bottom: 14px; }
+    .empty-state h3 { font-size: 1.2rem; margin-bottom: 8px; }
+    .empty-state p { font-size: 0.88rem; opacity: 0.75; }
+
+    /* ── GRID ── */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 18px;
+    }
+
+    /* ── CARD ── */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      transition: transform var(--transition), box-shadow var(--transition);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      animation: fadeIn 0.25s ease;
+    }
+    @keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+    .card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+
+    .card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .card-title {
+      font-size: 0.97rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.4;
+      word-break: break-word;
+    }
+    .card-body {
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      word-break: break-word;
+      white-space: pre-wrap;
+      max-height: 100px;
+      overflow: hidden;
+      position: relative;
+    }
+    .card-body.expanded { max-height: none; }
+    .card-body::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 30px;
+      background: linear-gradient(transparent, var(--card-bg));
+      pointer-events: none;
+    }
+    .card-body.expanded::after { display: none; }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: auto;
+    }
+    .card-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .tag {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 0.73rem;
+      font-weight: 600;
+    }
+    .tag-仕事    { background: var(--tag-仕事);    color: var(--tag-仕事-text); }
+    .tag-学習    { background: var(--tag-学習);    color: var(--tag-学習-text); }
+    .tag-クリエイティブ { background: var(--tag-クリエイティブ); color: var(--tag-クリエイティブ-text); }
+    .tag-その他  { background: var(--tag-その他);  color: var(--tag-その他-text); }
+
+    .date { font-size: 0.72rem; color: var(--text-muted); }
+
+    /* ── MODAL ── */
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: var(--overlay-bg);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .overlay.open { display: flex; }
+    .modal {
+      background: var(--modal-bg);
+      border-radius: 16px;
+      padding: 28px;
+      width: 100%;
+      max-width: 520px;
+      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.35);
+      animation: slideUp 0.2s ease;
+    }
+    @keyframes slideUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:none; } }
+    .modal h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 20px;
+    }
+    .form-group { margin-bottom: 16px; }
+    .form-group label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      width: 100%;
+      padding: 10px 13px;
+      border: 1.5px solid var(--input-border);
+      border-radius: 9px;
+      background: var(--input-bg);
+      color: var(--text-primary);
+      font-size: 0.88rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color var(--transition);
+    }
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus { border-color: var(--btn-primary); }
+    .form-group textarea { resize: vertical; min-height: 130px; line-height: 1.6; }
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-top: 20px;
+    }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #2d3748;
+      color: #fff;
+      padding: 10px 22px;
+      border-radius: 24px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+      z-index: 999;
+      transition: transform 0.3s ease, opacity 0.3s ease;
+      opacity: 0;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+    /* ── EXPAND LINK ── */
+    .expand-link {
+      font-size: 0.75rem;
+      color: var(--btn-primary);
+      cursor: pointer;
+      font-weight: 600;
+      border: none;
+      background: none;
+      padding: 0;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 600px) {
+      header { padding: 12px 16px; }
+      .header-left h1 { font-size: 1.1rem; }
+      main { padding: 18px 14px 50px; }
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="header-left">
+    <h1>📚 My Prompt Library</h1>
+    <p>お気に入りのプロンプトを保存・整理</p>
+  </div>
+  <div class="header-right">
+    <button class="btn btn-white" id="darkToggle" title="ダークモード切替">🌙</button>
+    <button class="btn btn-white" id="openAddModal">＋ 追加</button>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main>
+  <!-- TOP BAR -->
+  <div class="top-bar">
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" placeholder="タイトル・本文を検索..." />
+    </div>
+    <div class="stats" id="statsLabel">0 件</div>
+  </div>
+
+  <!-- CATEGORY TABS -->
+  <div class="categories">
+    <button class="cat-btn active" data-cat="all">すべて</button>
+    <button class="cat-btn" data-cat="仕事">💼 仕事</button>
+    <button class="cat-btn" data-cat="学習">📖 学習</button>
+    <button class="cat-btn" data-cat="クリエイティブ">🎨 クリエイティブ</button>
+    <button class="cat-btn" data-cat="その他">📌 その他</button>
+  </div>
+
+  <!-- CARDS -->
+  <div class="grid" id="grid"></div>
+  <div class="empty-state" id="emptyState" style="display:none;">
+    <div class="empty-icon">💬</div>
+    <h3>プロンプトがありません</h3>
+    <p>「＋ 追加」ボタンから最初のプロンプトを登録しましょう</p>
+  </div>
+</main>
+
+<!-- MODAL (追加 / 編集) -->
+<div class="overlay" id="modalOverlay">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h2 id="modalTitle">プロンプトを追加</h2>
+    <div class="form-group">
+      <label for="inputTitle">タイトル <span style="color:#fc8181">*</span></label>
+      <input type="text" id="inputTitle" placeholder="例: ブログ記事の導入文を書く" maxlength="80" />
+    </div>
+    <div class="form-group">
+      <label for="inputBody">プロンプト本文 <span style="color:#fc8181">*</span></label>
+      <textarea id="inputBody" placeholder="プロンプトの本文を入力してください..."></textarea>
+    </div>
+    <div class="form-group">
+      <label for="inputCat">カテゴリ</label>
+      <select id="inputCat">
+        <option value="仕事">💼 仕事</option>
+        <option value="学習">📖 学習</option>
+        <option value="クリエイティブ">🎨 クリエイティブ</option>
+        <option value="その他">📌 その他</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="cancelModal">キャンセル</button>
+      <button class="btn btn-primary" id="savePrompt">保存する</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+  // ── STATE ──
+  const STORAGE_KEY = 'my_prompt_library_v1';
+  let prompts = [];
+  let editingId = null;
+  let currentCat = 'all';
+
+  function load() {
+    try { prompts = JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+    catch { prompts = []; }
+  }
+  function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(prompts)); }
+  function genId() { return Date.now().toString(36) + Math.random().toString(36).slice(2); }
+
+  // ── DARK MODE ──
+  const darkToggle = document.getElementById('darkToggle');
+  function applyTheme(dark) {
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    darkToggle.textContent = dark ? '☀️' : '🌙';
+    localStorage.setItem('theme', dark ? 'dark' : 'light');
+  }
+  (function initTheme() {
+    const saved = localStorage.getItem('theme');
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    applyTheme(saved ? saved === 'dark' : prefersDark);
+  })();
+  darkToggle.addEventListener('click', () => {
+    applyTheme(document.documentElement.getAttribute('data-theme') !== 'dark');
+  });
+
+  // ── RENDER ──
+  function filtered() {
+    const q = document.getElementById('searchInput').value.toLowerCase().trim();
+    return prompts.filter(p => {
+      const matchCat = currentCat === 'all' || p.category === currentCat;
+      const matchQ = !q || p.title.toLowerCase().includes(q) || p.body.toLowerCase().includes(q);
+      return matchCat && matchQ;
+    });
+  }
+
+  function render() {
+    const list = filtered();
+    const grid = document.getElementById('grid');
+    const empty = document.getElementById('emptyState');
+    document.getElementById('statsLabel').textContent = `${list.length} 件`;
+
+    if (!list.length) {
+      grid.innerHTML = '';
+      empty.style.display = 'block';
+      return;
+    }
+    empty.style.display = 'none';
+
+    grid.innerHTML = list.map(p => {
+      const date = new Date(p.createdAt).toLocaleDateString('ja-JP', {year:'numeric',month:'short',day:'numeric'});
+      const bodyId = `body_${p.id}`;
+      return `
+        <div class="card" data-id="${p.id}">
+          <div class="card-header">
+            <div class="card-title">${esc(p.title)}</div>
+            <span class="tag tag-${p.category}">${catLabel(p.category)}</span>
+          </div>
+          <div class="card-body" id="${bodyId}">${esc(p.body)}</div>
+          <button class="expand-link" onclick="toggleExpand('${p.id}')">続きを読む</button>
+          <div class="card-footer">
+            <span class="date">${date}</span>
+            <div class="card-actions">
+              <button class="btn btn-sm btn-ghost" onclick="copyPrompt('${p.id}')">📋 コピー</button>
+              <button class="btn btn-sm btn-ghost" onclick="openEdit('${p.id}')">✏️ 編集</button>
+              <button class="btn btn-sm btn-danger" onclick="deletePrompt('${p.id}')">🗑️</button>
+            </div>
+          </div>
+        </div>`;
+    }).join('');
+
+    // expandボタンの初期状態
+    list.forEach(p => { syncExpand(p.id); });
+  }
+
+  function esc(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function catLabel(c) {
+    return {仕事:'💼 仕事', 学習:'📖 学習', クリエイティブ:'🎨 クリエイティブ', その他:'📌 その他'}[c] || c;
+  }
+
+  function syncExpand(id) {
+    const el = document.getElementById(`body_${id}`);
+    const btn = el?.nextElementSibling;
+    if (!el || !btn) return;
+    const overflow = el.scrollHeight > el.clientHeight + 5;
+    const expanded = el.classList.contains('expanded');
+    if (!overflow && !expanded) { btn.style.display = 'none'; return; }
+    btn.style.display = '';
+    btn.textContent = expanded ? '折りたたむ' : '続きを読む';
+  }
+
+  function toggleExpand(id) {
+    const el = document.getElementById(`body_${id}`);
+    if (!el) return;
+    el.classList.toggle('expanded');
+    syncExpand(id);
+  }
+
+  // ── MODAL ──
+  const overlay = document.getElementById('modalOverlay');
+  function openModal(title, id = null) {
+    editingId = id;
+    document.getElementById('modalTitle').textContent = title;
+    if (id) {
+      const p = prompts.find(x => x.id === id);
+      document.getElementById('inputTitle').value = p.title;
+      document.getElementById('inputBody').value = p.body;
+      document.getElementById('inputCat').value = p.category;
+    } else {
+      document.getElementById('inputTitle').value = '';
+      document.getElementById('inputBody').value = '';
+      document.getElementById('inputCat').value = '仕事';
+    }
+    overlay.classList.add('open');
+    document.getElementById('inputTitle').focus();
+  }
+  function closeModal() { overlay.classList.remove('open'); editingId = null; }
+
+  document.getElementById('openAddModal').addEventListener('click', () => openModal('プロンプトを追加'));
+  document.getElementById('cancelModal').addEventListener('click', closeModal);
+  overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+  document.getElementById('savePrompt').addEventListener('click', () => {
+    const title = document.getElementById('inputTitle').value.trim();
+    const body  = document.getElementById('inputBody').value.trim();
+    const cat   = document.getElementById('inputCat').value;
+    if (!title) { shake('inputTitle'); return; }
+    if (!body)  { shake('inputBody');  return; }
+
+    if (editingId) {
+      const p = prompts.find(x => x.id === editingId);
+      if (p) { p.title = title; p.body = body; p.category = cat; p.updatedAt = Date.now(); }
+      toast('プロンプトを更新しました ✅');
+    } else {
+      prompts.unshift({ id: genId(), title, body, category: cat, createdAt: Date.now(), updatedAt: Date.now() });
+      toast('プロンプトを追加しました ✅');
+    }
+    save(); render(); closeModal();
+  });
+
+  function shake(id) {
+    const el = document.getElementById(id);
+    el.style.borderColor = '#fc8181';
+    el.style.animation = 'none';
+    requestAnimationFrame(() => {
+      el.style.animation = 'shake 0.3s ease';
+    });
+    el.focus();
+    setTimeout(() => { el.style.borderColor = ''; }, 1200);
+  }
+
+  // ── ACTIONS ──
+  function openEdit(id) { openModal('プロンプトを編集', id); }
+
+  function deletePrompt(id) {
+    if (!confirm('このプロンプトを削除しますか？')) return;
+    prompts = prompts.filter(p => p.id !== id);
+    save(); render();
+    toast('削除しました 🗑️');
+  }
+
+  function copyPrompt(id) {
+    const p = prompts.find(x => x.id === id);
+    if (!p) return;
+    navigator.clipboard.writeText(p.body).then(() => {
+      toast('コピーしました 📋');
+    }).catch(() => {
+      const ta = document.createElement('textarea');
+      ta.value = p.body;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      toast('コピーしました 📋');
+    });
+  }
+
+  // ── CATEGORY ──
+  document.querySelectorAll('.cat-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentCat = btn.dataset.cat;
+      render();
+    });
+  });
+
+  // ── SEARCH ──
+  document.getElementById('searchInput').addEventListener('input', render);
+
+  // ── TOAST ──
+  let toastTimer;
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  // ── SHAKE KEYFRAME ──
+  const style = document.createElement('style');
+  style.textContent = `@keyframes shake {
+    0%,100%{transform:translateX(0)} 20%{transform:translateX(-6px)} 40%{transform:translateX(6px)}
+    60%{transform:translateX(-4px)} 80%{transform:translateX(4px)}
+  }`;
+  document.head.appendChild(style);
+
+  // ── SAMPLE DATA (初回のみ) ──
+  function addSamples() {
+    if (prompts.length > 0) return;
+    const samples = [
+      { title: 'ブログ記事の構成を提案して', body: '以下のテーマについて、読者を引き込む魅力的なブログ記事の構成を提案してください。\n\nテーマ: [テーマを入力]\n\n・導入部、本文（3〜5セクション）、まとめ\n・各セクションの小見出しと概要\n・想定読者: [読者層を入力]', category: '仕事' },
+      { title: '英語フレーズを自然な日本語に翻訳', body: '以下の英語テキストを、ビジネスシーンで使える自然な日本語に翻訳してください。直訳ではなく、文化的なニュアンスも考慮した意訳でお願いします。\n\n英語テキスト:\n[テキストを入力]', category: '学習' },
+      { title: '短編小説のあらすじを作成', body: '以下の条件で短編小説のあらすじを3パターン考えてください。\n\nジャンル: [ジャンルを入力]\n主人公: [主人公の設定]\nテーマ: [テーマ]\n字数目安: 2000字程度\n\n各パターンに魅力的なタイトルも付けてください。', category: 'クリエイティブ' },
+      { title: 'コードレビューのフィードバック', body: '以下のコードをレビューして、改善点をフィードバックしてください。\n\n観点:\n1. 可読性・命名規則\n2. パフォーマンス\n3. セキュリティ\n4. バグの可能性\n5. ベストプラクティス\n\nコード:\n```\n[コードを貼り付け]\n```', category: '仕事' },
+    ];
+    samples.forEach(s => {
+      prompts.push({ id: genId(), ...s, createdAt: Date.now() - Math.random()*1e9, updatedAt: Date.now() });
+    });
+    save();
+  }
+
+  // ── INIT ──
+  load();
+  addSamples();
+  render();
+</script>
+</body>
+</html>
